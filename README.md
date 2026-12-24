@@ -85,8 +85,16 @@ docker compose ps
 # The script will output a new, randomly generated password for the 'admin' user.
 
 
+✅ 5. Validation & Testing
 
-🛡️ 5. Troubleshooting & Hardening Notes
+- **Local delivery:** `info@beanstracker.com` → `test@beanstracker.com` — delivered via Dovecot LMTP (`status=sent`).
+- **Outbound:** `test@beanstracker.com` → external Gmail — accepted by `gmail-smtp-in.l.google.com` over TLS (`250 2.0.0 OK`).
+- **Inbound:** external Gmail → `test@beanstracker.com` — accepted by Postfix over TLS and delivered via Dovecot LMTP (`status=sent`).
+- **Queue status:** `postqueue -p` → empty (no deferred/bounced messages).
+
+
+
+🛡️ 6. Troubleshooting & Hardening Notes
 
 During the deployment, the following real-world issues were encountered and resolved:
 

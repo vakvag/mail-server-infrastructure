@@ -1,0 +1,99 @@
+# Mail Server Infrastructure Project
+
+📌 Project Overview
+This repository contains the complete documentation and deployment playbook for a production-ready Email Server, designed for a small startup environment (10-15 users). 
+
+The project covers the entire lifecycle: from DNS configuration and VPS hardening to containerized deployment and email authentication (SPF, DKIM, DMARC).
+
+**Domain:** `beanstracker.com`  
+**Infrastructure:** Contabo Cloud (VPS)— 6 vCPU / 12 GB RAM / 200 GB SSD / 300 Mbit/s — with Cloudflare DNS  
+**Operating System:** Ubuntu 24.04 LTS  
+**Core Stack:** Docker, Docker Compose, Mailcow (Postfix, Dovecot, SOGo, Rspamd)
+
+---
+
+🗺️ 1. DNS Configuration (Cloudflare)
+
+Proper email routing and deliverability require the following DNS records. 
+> ⚠️ **Critical Note:** The Proxy Status (cloud icon) for the `mail` A-record **must be set to "DNS Only" (Grey)**. If set to "Proxied" (Orange), Cloudflare will block SMTP/IMAP traffic.
+
+| Type | Name | Content | Proxy Status |
+| :--- | :--- | :--- | :--- |
+| **MX** | `@` | `mail.beanstracker.com` (Priority: 10) | N/A |
+| **A** | `mail` | `[VPS_PUBLIC_IP]` | **DNS Only (Grey)** |
+| **CNAME** | `autodiscover` | `mail.beanstracker.com` | **DNS Only (Grey)** |
+| **CNAME** | `autoconfig` | `mail.beanstracker.com` | **DNS Only (Grey)** |
+| **TXT** | `@` | `v=spf1 mx -all` | N/A |
+| **TXT** | `dkim._domainkey` | `v=DKIM1; k=rsa; p=...` *(Generated in Mailcow)* | N/A |
+| **TXT** | `_dmarc` | `v=DMARC1; p=none;` | N/A |
+
+---
+
+🛠️ 2. VPS Initial Setup & PrerequisitesCreate project directory and clone the repository
+
+Connecting to the server, updating the OS, and preparing the Docker environment.
+
+```bash
+# Connect via SSH
+ssh root@<VPS_PUBLIC_IP>
+
+# Update system packages
+apt update && apt upgrade -y
+# Note: Reboot if a new kernel is installed (reboot)
+
+# Install essential tools
+apt install curl git jq -y
+
+# Verify outbound SMTP traffic (Port 25) to ensure the provider isn't blocking it
+telnet gmail-smtp-in.l.google.com 25
+# Expected output: "Connected to gmail-smtp-in.l.google.com"
+
+# Secure & manual Docker installation (avoiding direct curl | sh)
+curl -fL https://get.docker.com -o get-docker.sh
+chmod +x get-docker.sh
+./get-docker.sh
+rm get-docker.sh
+
+
+🐳 3. Mailcow Installation & Deployment
+
+mkdir -p ~/mailserverproject && cd ~/mailserverproject
+git clone https://github.com/mailcow/mailcow-dockerized
+cd mailcow-dockerized
+
+# Run the configuration script (Interactive)
+./generate_config.sh
+# Prompt 1 (FQDN): mail.beanstracker.com
+# Prompt 2 (Timezone): Europe/Athens
+# Prompt 3 (Branch): 1 (master/stable)
+# Prompt 4 (IPv6): Y
+
+# Pull the required Docker images
+docker compose pull
+
+# Start the services in detached mode
+docker compose up -d
+
+# Verify that all containers are running
+docker compose ps
+
+
+
+🔑 4. Admin Access & Password Recovery
+# In case the default password is lost or fails, use the official reset script:
+./helper-scripts/mailcow-reset-admin.sh
+# The script will output a new, randomly generated password for the 'admin' user.
+
+
+
+🛡️ 5. Troubleshooting & Hardening Notes
+
+During the deployment, the following real-world issues were encountered and resolved:
+
+    Docker Pull Failure (IPv6): Encountered connection reset by peer errors during image download. Resolved by forcing IPv4 or using the --quiet flag.
+
+    Web UI Timeout (ISP Level): The Web UI was initially unreachable (Connection Timeout) from the local network, while accessible via mobile data. Identified as ISP (Vodafone) IP filtering/routing issue, bypassed by adjusting local DNS/routing.
+
+    Admin Hashing Issue: Direct SQL password resets (using MariaDB's ENCRYPT()) failed due to algorithm incompatibility (DES vs. SSHA256). Resolved permanently by utilizing the official mailcow-reset-admin.sh script, which correctly generates the required {SSHA256} hash.
+
+    Fail2ban Lockout: Multiple failed login attempts triggered a temporary block. Resolved by clearing the fail2ban table in the MariaDB database.

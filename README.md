@@ -1,14 +1,22 @@
 # Mail Server Infrastructure Project
 
 📌 Project Overview
-This repository contains the complete documentation and deployment playbook for a production-ready Email Server, designed for a small startup environment (10-15 users). 
+This repository contains the complete documentation and deployment playbook for a production-ready Email Server, designed for a small startup environment (10–15 users).
 
-The project covers the entire lifecycle: from DNS configuration and VPS hardening to containerized deployment and email authentication (SPF, DKIM, DMARC).
+The project covers the entire lifecycle of a self-hosted mail platform: DNS configuration, VPS hardening, containerized deployment with Mailcow, email authentication (SPF, DKIM, DMARC), backup automation, and daily monitoring/reporting.
 
 **Domain:** `beanstracker.com`  
 **Infrastructure:** Contabo Cloud (VPS)— 6 vCPU / 12 GB RAM / 200 GB SSD / 300 Mbit/s — with Cloudflare DNS  
 **Operating System:** Ubuntu 24.04 LTS  
 **Core Stack:** Docker, Docker Compose, Mailcow (Postfix, Dovecot, SOGo, Rspamd)
+
+### Key Features
+- Production-ready Mailcow deployment (Postfix, Dovecot, SOGo, Rspamd, ClamAV)
+- Cloudflare DNS with SPF, DKIM, and DMARC authentication
+- Validated inbound/outbound and local mail delivery
+- Automated daily backups with retention policy and offsite strategy (3-2-1)
+- Daily Postfix activity reports via `pflogsumm`, delivered by email using `msmtp`
+- Real-world troubleshooting notes (IPv6 pull issues, ISP filtering, hashing, fail2ban)
 
 ---
 

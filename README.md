@@ -1,6 +1,6 @@
 # Mail Server Infrastructure Project
 
-📌 Project Overview
+📌 Project Overview:
 This repository contains the complete documentation and deployment playbook for a production-ready Email Server, designed for a small startup environment (10–15 users).
 
 The project covers the entire lifecycle of a self-hosted mail platform: DNS configuration, VPS hardening, containerized deployment with Mailcow, email authentication (SPF, DKIM, DMARC), backup automation, and daily monitoring/reporting.

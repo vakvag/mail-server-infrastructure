@@ -65,6 +65,7 @@ rm get-docker.sh
 
 🐳 3. Mailcow Installation & Deployment
 
+```
 mkdir -p ~/mailserverproject && cd ~/mailserverproject
 git clone https://github.com/mailcow/mailcow-dockerized
 cd mailcow-dockerized
@@ -84,7 +85,7 @@ docker compose up -d
 
 # Verify that all containers are running
 docker compose ps
-
+```
 
 
 🔑 4. Admin Access & Password Recovery

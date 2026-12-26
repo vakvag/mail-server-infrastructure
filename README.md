@@ -140,6 +140,31 @@ docker logs --since 24h $(docker ps -qf name=postfix-mailcow) | /usr/sbin/pflogs
 -Reports last 24 hours of Postfix activity (deliveries, bounces, rejections, warnings).
 -Output saved to /var/log/pflogsumm/report-YYYY-MM-DD.log.
 
+### Email delivery of reports (msmtp relay via Mailcow)
+```bash
+apt install msmtp msmtp-mta -y
+
+/etc/msmtprc:
+defaults
+auth           on
+tls            on
+tls_trust_file /etc/ssl/certs/ca-certificates.crt
+
+account        mailcow
+host           mail.beanstracker.com
+port           587
+from           postmaster@beanstracker.com
+user           postmaster@beanstracker.com
+password       <PASSWORD>
+
+account default : mailcow
+
+chmod 600 /etc/msmtprc
+echo "Test from msmtp $(date)" | msmtp -v your@email.com
+
+#Runs daily at 23:59. It collects the last 24h of Postfix logs from the `postfix-mailcow` container, generates a summary with `pflogsumm`, and emails the report to `postmaster@beanstracker.com`.
+59 23 * * * docker logs --since 24h $(docker ps -qf name=postfix-mailcow) | /usr/sbin/pflogsumm -d today | mail -s "Postfix Report $(date +\%F)" postmaster@beanstracker.com
+
 🛡️ 8. Troubleshooting & Hardening Notes
 
 During the deployment, the following real-world issues were encountered and resolved:

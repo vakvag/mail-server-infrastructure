@@ -110,6 +110,21 @@ Backs up all components (vmail, mysql, redis, rspamd, postfix, crypt).
 Retains backups for 7 days.
 Logs output to /var/log/mailcow-backup.log.
 
+Offsite backup strategy (recommended)
+A backup stored only on the same VPS is not sufficient for disaster recovery. If the VPS is lost (hardware failure, provider incident, accidental deletion, ransomware), the backup is lost as well.
+
+The recommended 3-2-1 approach is:
+
+    Keep the local backup on the VPS for fast restore.
+
+    Replicate it to an offsite location (another server, NAS, or cloud storage) using rsync.
+
+    Optionally encrypt the offsite copy.
+
+Example rsync cron entry (to be enabled after configuring SSH key-based access):
+
+45 2 * * * rsync -avz /opt/backup/mailcow/ backupuser@<OFFSITE_HOST>:/backups/mailcow/ >> /var/log/mailcow-offsite.log 2>&1
+
 🛡️ 7. Troubleshooting & Hardening Notes
 
 During the deployment, the following real-world issues were encountered and resolved:

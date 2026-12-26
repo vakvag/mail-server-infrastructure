@@ -14,7 +14,7 @@ The project covers the entire lifecycle of a self-hosted mail platform: DNS conf
 - Production-ready Mailcow deployment (Postfix, Dovecot, SOGo, Rspamd, ClamAV)
 - Cloudflare DNS with SPF, DKIM, and DMARC authentication
 - Validated inbound/outbound and local mail delivery
-- Automated daily backups with retention policy and offsite strategy (3-2-1)
+- Automated daily backups with retention policy and offsite strategy
 - Daily Postfix activity reports via `pflogsumm`, delivered by email using `msmtp`
 - Real-world troubleshooting notes (IPv6 pull issues, ISP filtering, hashing, fail2ban)
 

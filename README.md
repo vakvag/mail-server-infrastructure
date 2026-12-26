@@ -105,19 +105,17 @@ THREADS=4 ./helper-scripts/backup_and_restore.sh backup all
 ### Automated daily backup (cron)
 30 2 * * * cd /root/mailserverproject/mailcow-dockerized && MAILCOW_BACKUP_LOCATION=/opt/backup/mailcow THREADS=4 ./helper-scripts/backup_and_restore.sh backup all --delete-days 7 >> /var/log/mailcow-backup.log 2>&1
 
-Runs daily at 02:30.
-Backs up all components (vmail, mysql, redis, rspamd, postfix, crypt).
-Retains backups for 7 days.
-Logs output to /var/log/mailcow-backup.log.
+-Runs daily at 02:30.
+-Backs up all components (vmail, mysql, redis, rspamd, postfix, crypt).
+-Retains backups for 7 days.
+-Logs output to /var/log/mailcow-backup.log.
 
 Offsite backup strategy (recommended)
 A backup stored only on the same VPS is not sufficient for disaster recovery. If the VPS is lost (hardware failure, provider incident, accidental deletion, ransomware), the backup is lost as well.
 
-    Keep the local backup on the VPS for fast restore.
-
-    Replicate it to an offsite location (another server, NAS, or cloud storage) using rsync.
-
-    Optionally encrypt the offsite copy.
+-Keep the local backup on the VPS for fast restore.
+-Replicate it to an offsite location (another server, NAS, or cloud storage) using rsync.
+-Optionally encrypt the offsite copy.
 
 Example rsync cron entry (to be enabled after configuring SSH key-based access):
 
@@ -132,10 +130,10 @@ Daily Postfix activity reports are generated using `pflogsumm`.
 apt update
 apt install pflogsumm -y
 
-Manual report:
+### Manual report:
 docker logs --since 24h $(docker ps -qf name=postfix-mailcow) | /usr/sbin/pflogsumm -d today
 
-Automated daily report (cron):
+### Automated daily report (cron):
 59 23 * * * docker logs --since 24h $(docker ps -qf name=postfix-mailcow) | /usr/sbin/pflogsumm -d today >> /var/log/pflogsumm/report-$(date +\%F).log 2>&1
 
 Runs daily at 23:59.

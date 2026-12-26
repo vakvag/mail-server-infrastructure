@@ -92,9 +92,25 @@ docker compose ps
 - **Inbound:** external Gmail → `test@beanstracker.com` — accepted by Postfix over TLS and delivered via Dovecot LMTP (`status=sent`).
 - **Queue status:** `postqueue -p` → empty (no deferred/bounced messages).
 
+💾 6. Backups local & rsync on Offsite Backup Server.
 
+Mailcow backups are handled by the official `backup_and_restore.sh` script.
 
-🛡️ 6. Troubleshooting & Hardening Notes
+### Manual backup
+```bash
+cd ~/mailserverproject/mailcow-dockerized
+export MAILCOW_BACKUP_LOCATION=/opt/backup/mailcow
+THREADS=4 ./helper-scripts/backup_and_restore.sh backup all
+
+### Automated daily backup (cron)
+30 2 * * * cd /root/mailserverproject/mailcow-dockerized && MAILCOW_BACKUP_LOCATION=/opt/backup/mailcow THREADS=4 ./helper-scripts/backup_and_restore.sh backup all --delete-days 7 >> /var/log/mailcow-backup.log 2>&1
+
+Runs daily at 02:30.
+Backs up all components (vmail, mysql, redis, rspamd, postfix, crypt).
+Retains backups for 7 days.
+Logs output to /var/log/mailcow-backup.log.
+
+🛡️ 7. Troubleshooting & Hardening Notes
 
 During the deployment, the following real-world issues were encountered and resolved:
 

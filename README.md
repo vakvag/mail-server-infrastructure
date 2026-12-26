@@ -136,9 +136,9 @@ docker logs --since 24h $(docker ps -qf name=postfix-mailcow) | /usr/sbin/pflogs
 ### Automated daily report (cron):
 59 23 * * * docker logs --since 24h $(docker ps -qf name=postfix-mailcow) | /usr/sbin/pflogsumm -d today >> /var/log/pflogsumm/report-$(date +\%F).log 2>&1
 
-Runs daily at 23:59.
-Reports last 24 hours of Postfix activity (deliveries, bounces, rejections, warnings).
-Output saved to /var/log/pflogsumm/report-YYYY-MM-DD.log.
+-Runs daily at 23:59.
+-Reports last 24 hours of Postfix activity (deliveries, bounces, rejections, warnings).
+-Output saved to /var/log/pflogsumm/report-YYYY-MM-DD.log.
 
 🛡️ 8. Troubleshooting & Hardening Notes
 

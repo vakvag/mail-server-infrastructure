@@ -35,16 +35,6 @@ Proper email routing and deliverability require the following DNS records.
 | **TXT** | `dkim._domainkey` | `v=DKIM1; k=rsa; p=...` *(Generated in Mailcow)* | N/A | DKIM: publishes the public key used to verify cryptographic signatures on outgoing mail. |
 | **TXT** | `_dmarc` | `v=DMARC1; p=none;` | N/A | DMARC: tells receivers to report SPF/DKIM failures without rejecting mail yet (`p=none`). |
 
-| Type | Name | Content | Proxy Status |
-| :--- | :--- | :--- | :--- |
-| **MX** | `@` | `mail.beanstracker.com` (Priority: 10) | N/A |
-| **A** | `mail` | `[VPS_PUBLIC_IP]` | **DNS Only (Grey)** |
-| **CNAME** | `autodiscover` | `mail.beanstracker.com` | **DNS Only (Grey)** |
-| **CNAME** | `autoconfig` | `mail.beanstracker.com` | **DNS Only (Grey)** |
-| **TXT** | `@` | `v=spf1 mx -all` | N/A |
-| **TXT** | `dkim._domainkey` | `v=DKIM1; k=rsa; p=...` *(Generated in Mailcow)* | N/A |
-| **TXT** | `_dmarc` | `v=DMARC1; p=none;` | N/A |
-
 ---
 
 🛠️ 2. VPS Initial Setup & PrerequisitesCreate project directory and clone the repository

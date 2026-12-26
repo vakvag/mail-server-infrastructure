@@ -108,7 +108,7 @@ docker compose ps
 Mailcow backups are handled by the official `backup_and_restore.sh` script.
 
 ### Manual backup
-```bash
+
 cd ~/mailserverproject/mailcow-dockerized
 export MAILCOW_BACKUP_LOCATION=/opt/backup/mailcow
 THREADS=4 ./helper-scripts/backup_and_restore.sh backup all
@@ -138,7 +138,7 @@ Example rsync cron entry (to be enabled after configuring SSH key-based access):
 Daily Postfix activity reports are generated using `pflogsumm`.
 
 ### Installation
-```bash
+
 apt update
 apt install pflogsumm -y
 
@@ -153,7 +153,7 @@ docker logs --since 24h $(docker ps -qf name=postfix-mailcow) | /usr/sbin/pflogs
 -Output saved to /var/log/pflogsumm/report-YYYY-MM-DD.log.
 
 ### Email delivery of reports (msmtp relay via Mailcow)
-```bash
+
 apt install msmtp msmtp-mta -y
 
 /etc/msmtprc:

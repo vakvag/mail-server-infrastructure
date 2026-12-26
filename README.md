@@ -89,20 +89,22 @@ docker compose ps
 
 
 🔑 4. Admin Access & Password Recovery
+```
 # In case the default password is lost or fails, use the official reset script:
 ./helper-scripts/mailcow-reset-admin.sh
 # The script will output a new, randomly generated password for the 'admin' user.
-
+```
 
 ✅ 5. Validation & Testing
-
+```
 - **Local delivery:** `info@beanstracker.com` → `test@beanstracker.com` — delivered via Dovecot LMTP (`status=sent`).
 - **Outbound:** `test@beanstracker.com` → external Gmail — accepted by `gmail-smtp-in.l.google.com` over TLS (`250 2.0.0 OK`).
 - **Inbound:** external Gmail → `test@beanstracker.com` — accepted by Postfix over TLS and delivered via Dovecot LMTP (`status=sent`).
 - **Queue status:** `postqueue -p` → empty (no deferred/bounced messages).
+```
 
 💾 6. Backups local & rsync on Offsite Backup Server.
-
+```
 Mailcow backups are handled by the official `backup_and_restore.sh` script.
 
 ### Manual backup
@@ -129,9 +131,10 @@ A backup stored only on the same VPS is not sufficient for disaster recovery. If
 Example rsync cron entry (to be enabled after configuring SSH key-based access):
 
 45 2 * * * rsync -avz /opt/backup/mailcow/ backupuser@<OFFSITE_HOST>:/backups/mailcow/ >> /var/log/mailcow-offsite.log 2>&1
+```
 
 📊 7. Monitoring (pflogsumm)
-
+```
 Daily Postfix activity reports are generated using `pflogsumm`.
 
 ### Installation
@@ -173,9 +176,11 @@ echo "Test from msmtp $(date)" | msmtp -v your@email.com
 
 #Runs daily at 23:59. It collects the last 24h of Postfix logs from the `postfix-mailcow` container, generates a summary with `pflogsumm`, and emails the report to `postmaster@beanstracker.com`.
 59 23 * * * docker logs --since 24h $(docker ps -qf name=postfix-mailcow) | /usr/sbin/pflogsumm -d today | mail -s "Postfix Report $(date +\%F)" postmaster@beanstracker.com
+```
 
 🛡️ 8. Troubleshooting & Hardening Notes
 
+```
 During the deployment, the following real-world issues were encountered and resolved:
 
     Docker Pull Failure (IPv6): Encountered connection reset by peer errors during image download. Resolved by forcing IPv4 or using the --quiet flag.
@@ -185,3 +190,4 @@ During the deployment, the following real-world issues were encountered and reso
     Admin Hashing Issue: Direct SQL password resets (using MariaDB's ENCRYPT()) failed due to algorithm incompatibility (DES vs. SSHA256). Resolved permanently by utilizing the official mailcow-reset-admin.sh script, which correctly generates the required {SSHA256} hash.
 
     Fail2ban Lockout: Multiple failed login attempts triggered a temporary block. Resolved by clearing the fail2ban table in the MariaDB database.
+```

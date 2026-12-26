@@ -25,6 +25,16 @@ The project covers the entire lifecycle of a self-hosted mail platform: DNS conf
 Proper email routing and deliverability require the following DNS records. 
 > ⚠️ **Critical Note:** The Proxy Status (cloud icon) for the `mail` A-record **must be set to "DNS Only" (Grey)**. If set to "Proxied" (Orange), Cloudflare will block SMTP/IMAP traffic.
 
+| Type | Name | Content | Proxy Status | Purpose |
+| :--- | :--- | :--- | :--- | :--- |
+| **MX** | `@` | `mail.beanstracker.com` (Priority: 10) | N/A | Routes incoming mail for the domain to the mail server. |
+| **A** | `mail` | `[VPS_PUBLIC_IP]` | **DNS Only (Grey)** | Resolves the mail hostname to the VPS public IP. Must be DNS Only so SMTP/IMAP traffic is not proxied by Cloudflare. |
+| **CNAME** | `autodiscover` | `mail.beanstracker.com` | **DNS Only (Grey)** | Allows Outlook clients to auto-discover server settings. |
+| **CNAME** | `autoconfig` | `mail.beanstracker.com` | **DNS Only (Grey)** | Allows Thunderbird and similar clients to auto-configure account settings. |
+| **TXT** | `@` | `v=spf1 mx -all` | N/A | SPF: authorizes only this domain’s MX to send mail for the domain; rejects all others. |
+| **TXT** | `dkim._domainkey` | `v=DKIM1; k=rsa; p=...` *(Generated in Mailcow)* | N/A | DKIM: publishes the public key used to verify cryptographic signatures on outgoing mail. |
+| **TXT** | `_dmarc` | `v=DMARC1; p=none;` | N/A | DMARC: tells receivers to report SPF/DKIM failures without rejecting mail yet (`p=none`). |
+
 | Type | Name | Content | Proxy Status |
 | :--- | :--- | :--- | :--- |
 | **MX** | `@` | `mail.beanstracker.com` (Priority: 10) | N/A |
